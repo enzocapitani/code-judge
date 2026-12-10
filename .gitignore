@@ -1,0 +1,9 @@
+.vscode
+
+.idea
+
+CLAUDE.md
+
+*.exe
+
+bin/*
