@@ -10,27 +10,31 @@ import exceptions.FileDontExistsException;
 
 public class Compiler {
     
-    private String codePath, fileName;
+    private String codePath = "cpp-codes", fileName;
 
     private final String compiler = "g++",
             executor = "-o";
     
-    public Compiler(String codePath, String filename){
-        this.codePath = codePath;
+    public Compiler(String filename){
         this.fileName = filename;
     }
 
-    public CppReturn compile()throws FileDontExistsException, IOException, InterruptedException{
-        Process process = startProcessBuilder().start();
-
-        String returnMessage = returnMessage(process.getInputStream());
-
+    public CppReturn compile()throws IOException, FileDontExistsException{
+        Process process;
+        String returnMessage;
+        process = startProcessBuilder().start();
+        returnMessage = returnMessage(process.getInputStream());
         
-        return new CppReturn(process.waitFor(), returnMessage);
+        try{
+            return new CppReturn(process.waitFor(), returnMessage);
+        } catch (InterruptedException e){
+            return new CppReturn(9, returnMessage);
+        }
+
     }
 
     private ProcessBuilder startProcessBuilder() throws FileDontExistsException {
-        Path filePath = Path.of(codePath);
+        Path filePath = Path.of(codePath+"\\"+fileName);
 
         if(!fileExists(filePath)){
             throw new FileDontExistsException("[INTERNAL ERROR] : File not found in -> "+filePath.toAbsolutePath());
@@ -49,6 +53,10 @@ public class Compiler {
 
     protected boolean fileExists(Path filePath){
         return Files.isRegularFile(filePath);
+    }
+
+    public String getCodePath(){
+        return this.codePath;
     }
 
 }
