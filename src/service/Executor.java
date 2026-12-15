@@ -2,24 +2,25 @@ package service;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ProcessBuilder.Redirect;
 
 import data.format.CppResponse;
+import data.format.CppReturn;
 
 public class Executor {
-
-    private String executablePath, fileName;
     
-    public Executor(String executablePath, String fileName){
-        this.executablePath = executablePath;
-        this.fileName = fileName;
-    }
+    public Executor(){}
 
-    public CppResponse execute() throws IOException{
-        Process process = buildProcess().start();
+    public CppReturn execute(String fileName) throws IOException{
+        Process process = buildProcess(fileName).start();
 
         String returnMessage = returnMessage(process.getInputStream());
         
-        return new CppResponse(returnMessage);
+        try{
+            return new CppReturn(process.waitFor(), returnMessage);
+        } catch (InterruptedException e){
+            return new CppReturn(9, returnMessage);
+        }
     } 
 
      protected String returnMessage(InputStream inputStream) throws IOException{
@@ -27,9 +28,9 @@ public class Executor {
         return new String(messageBytes);
     }
 
-    private ProcessBuilder buildProcess(){
-        ProcessBuilder processBuilder = new ProcessBuilder(fileName+".exe");
-        processBuilder.redirectError();
+    private ProcessBuilder buildProcess(String fileName){
+        ProcessBuilder processBuilder = new ProcessBuilder("cpp-codes\\"+fileName+".exe");
+        processBuilder.redirectError(Redirect.DISCARD);
 
         return processBuilder;
     }   

@@ -10,19 +10,18 @@ import exceptions.FileDontExistsException;
 
 public class Compiler {
     
-    private String codePath = "cpp-codes", fileName;
+    private String codePath = "cpp-codes";
 
     private final String compiler = "g++",
             executor = "-o";
     
-    public Compiler(String filename){
-        this.fileName = filename;
+    public Compiler(){
     }
 
-    public CppReturn compile()throws IOException, FileDontExistsException{
+    public CppReturn compile(String fileName)throws IOException, FileDontExistsException{
         Process process;
         String returnMessage;
-        process = startProcessBuilder().start();
+        process = startProcessBuilder(fileName).start();
         returnMessage = returnMessage(process.getInputStream());
         
         try{
@@ -33,14 +32,16 @@ public class Compiler {
 
     }
 
-    private ProcessBuilder startProcessBuilder() throws FileDontExistsException {
-        Path filePath = Path.of(codePath+"\\"+fileName);
+    private ProcessBuilder startProcessBuilder(String fileName) throws FileDontExistsException {
+        Path filePath = Path.of(codePath+"\\"+fileName+".cpp");
 
         if(!fileExists(filePath)){
             throw new FileDontExistsException("[INTERNAL ERROR] : File not found in -> "+filePath.toAbsolutePath());
         }
+
+        System.out.println(filePath.toString());
         
-        ProcessBuilder processBuilder = new ProcessBuilder(compiler, filePath.toString(), executor, fileName+".exe");
+        ProcessBuilder processBuilder = new ProcessBuilder(compiler, filePath.toString(), executor, "cpp-codes\\"+fileName+".exe");
         processBuilder.redirectErrorStream(true);
     
         return processBuilder;
