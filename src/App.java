@@ -1,15 +1,21 @@
+import java.io.IOException;
+
 import exceptions.FileDontExistsException;
 import service.CppJudge;
 
 public class App {
 
     public static void main(String[] args) throws Exception {
-        CppJudge cppJudge = new CppJudge("sum");
+        CppJudge cppJudge = new CppJudge("err");
 
         try {
             cppJudge.judge();
         } catch (FileDontExistsException e) {
-            System.err.println("[INTERNAL ERROR] : "+cppJudge.getFileName()+".cpp not found in program, please put a valid file...");
+            System.err.println(e.getMessage());
+            System.exit(1);
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+            System.exit(1);
         }
     }
 

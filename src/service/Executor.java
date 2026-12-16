@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ProcessBuilder.Redirect;
 
-import data.format.CppResponse;
 import data.format.CppReturn;
 
 public class Executor {

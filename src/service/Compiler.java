@@ -36,7 +36,7 @@ public class Compiler {
         Path filePath = Path.of(codePath+"\\"+fileName+".cpp");
 
         if(!fileExists(filePath)){
-            throw new FileDontExistsException("[INTERNAL ERROR] : File not found in -> "+filePath.toAbsolutePath());
+            throw new FileDontExistsException("[INTERNAL ERROR] : "+fileName+".cpp not found in -> "+filePath.toAbsolutePath());
         }
 
         System.out.println(filePath.toString());
